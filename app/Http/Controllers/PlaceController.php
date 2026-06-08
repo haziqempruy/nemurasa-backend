@@ -8,16 +8,17 @@ use App\Models\Place; // Panggil model Place
 class PlaceController extends Controller
 {
     // Fungsi untuk mengambil semua data tempat kuliner (Read)
-    public function index()
-    {
-        // Ambil semua data dari tabel places
-        $places = Place::all();
+// CONTOH DI DALAM PlaceController.php
+// CONTOH DI DALAM PlaceController.php
+public function index()
+{
+    // KUNCI JAWABANNYA ADA DI ->with(['reviews', 'reviews.user'])
+    // Ini memaksa Laravel untuk mengikutkan data ulasan dan nama user yang membuatnya
+    $places = Place::with(['reviews', 'reviews.user'])->get();
 
-        // Kembalikan dalam format JSON agar bisa dibaca oleh Flutter
-        return response()->json([
-            'success' => true,
-            'message' => 'Daftar Kuliner NemuRasa Berhasil Diambil',
-            'data'    => $places
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'data' => $places
+    ]);
+}
 }

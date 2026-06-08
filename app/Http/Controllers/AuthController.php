@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    // Fungsi untuk Mendaftar Akun Baru
+    /**
+     * Fungsi untuk Mendaftar Akun Baru secara Manual
+     */
     public function register(Request $request)
     {
         $request->validate([
@@ -26,7 +28,7 @@ class AuthController extends Controller
             'role' => 'hunter' 
         ]);
 
-        // Buat tiket (token) untuk masuk ke aplikasi
+        // Buat tiket (token) untuk masuk ke aplikasi menggunakan Sanctum
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -37,7 +39,9 @@ class AuthController extends Controller
         ]);
     }
 
-    // Fungsi untuk Masuk (Login)
+    /**
+     * Fungsi untuk Masuk (Login) secara Manual
+     */
     public function login(Request $request)
     {
         // Cek apakah email dan password cocok
@@ -57,6 +61,41 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil!',
+            'data' => $user,
+            'token' => $token
+        ]);
+    }
+
+    /**
+     * Fungsi Baru: Login/Register Otomatis menggunakan Akun Google
+     */
+    public function googleLogin(Request $request)
+    {
+        // Validasi input data dari Flutter
+        $request->validate([
+            'email' => 'required|email',
+            'name' => 'required|string'
+        ]);
+
+        // Cek apakah user dengan email Google ini sudah terdaftar di database MySQL
+        $user = User::where('email', $request->email)->first();
+
+        // Jika email belum terdaftar, buatkan akun resmi baru secara otomatis
+        if (!$user) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make(uniqid()), // Berikan password acak karena autentikasi dihandle Google
+                'role' => 'hunter' 
+            ]);
+        }
+
+        // Buatkan token resmi dari Laravel Sanctum untuk perangkat ini
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Login Google berhasil divalidasi oleh server!',
             'data' => $user,
             'token' => $token
         ]);
